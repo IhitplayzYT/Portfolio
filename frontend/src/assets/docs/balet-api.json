@@ -15,9 +15,9 @@
       "name": "Server",
       "kind": "struct",
       "signature": "type Server struct { /* package-private fields */",
-      "summary": "Backend endpoint type. Its ip and weight fields are unexported, so external Go packages cannot construct or configure Server values.",
+      "summary": "Backend endpoint type.",
       "path": "lib/balet.go",
-      "example": "// Server fields are package-private in the current source."
+      "example": ""
     },
     {
       "id": "balet-lib-struct-request",
@@ -26,9 +26,9 @@
       "name": "Request",
       "kind": "struct",
       "signature": "type Request struct { /* package-private fields */",
-      "summary": "Request data type. Its method, URL, and body fields are unexported, limiting external construction.",
+      "summary": "Request data type for HTTP method, URL, and body values.",
       "path": "lib/balet.go",
-      "example": "// Request fields are package-private in the current source."
+      "example": ""
     },
     {
       "id": "balet-lib-enum-algo",
@@ -130,7 +130,7 @@
       "name": "BalEt",
       "kind": "struct",
       "signature": "type BalEt struct { /* internal queue, servers, and scheduler state */",
-      "summary": "Value returned by NewBalET. Its fields and operational methods are unexported in the current source, so consumers cannot configure backends or submit requests through the package API.",
+      "summary": "Value returned by NewBalET.",
       "path": "lib/balet.go",
       "example": "balancer := lib.NewBalET(30, 1000, \"http://localhost:3000\")\n_ = balancer"
     },
@@ -141,7 +141,7 @@
       "name": "NewBalET",
       "kind": "function",
       "signature": "func NewBalET(timeout uint64, buff_l uint64, srvr_root_pfx string) BalEt",
-      "summary": "Create the load-balancer value with a timeout, buffered request capacity, and backend URL prefix. The current package does not export its server-registration or request-dispatch methods.",
+      "summary": "Create the load-balancer value with a timeout, buffered request capacity, and backend URL prefix.",
       "path": "lib/balet.go",
       "example": "balancer := lib.NewBalET(30, 1000, \"http://localhost:3000\")\n_ = balancer"
     },

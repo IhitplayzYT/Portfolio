@@ -1,0 +1,45 @@
+{
+  "crates": [
+    {
+      "name": "McRs",
+      "slug": "mcrs",
+      "summary": "A Rust 2024 procedural-macro crate declaring three source-level macros",
+      "count": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "mcrs-struct-metadata",
+      "crate": "McRs",
+      "module": "src/lib.rs",
+      "name": "StructMetaData",
+      "kind": "macro",
+      "signature": "#[derive(StructMetaData)]",
+      "summary": "The derive parses a struct and intends to generate name, member-name, member-type, and member-map methods through a StructMetaData trait.",
+      "path": "src/lib.rs",
+      "example": "#[derive(StructMetaData)]\nstruct Account {\n    id: u64,\n    label: String,\n}"
+    },
+    {
+      "id": "mcrs-type-macro",
+      "crate": "McRs",
+      "module": "src/lib.rs",
+      "name": "TYPE",
+      "kind": "macro",
+      "signature": "TYPE!(\"Rust type syntax\")",
+      "summary": "Parses the contents of a string literal as syn::Type and emits the resulting type tokens.",
+      "path": "src/lib.rs",
+      "example": "type AccountId = TYPE!(\"u64\");\nlet id: AccountId = 7;"
+    },
+    {
+      "id": "mcrs-getter-setter-attribute",
+      "crate": "McRs",
+      "module": "src/lib.rs",
+      "name": "generate_getter_setters",
+      "kind": "macro",
+      "signature": "#[generate_getter_setters]",
+      "summary": "Attribute macro for generating get_<field> and set_<field> methods from a struct.",
+      "path": "src/lib.rs",
+      "example": "#[generate_getter_setters]\nstruct Settings {\n    enabled: bool,\n}"
+    }
+  ]
+}

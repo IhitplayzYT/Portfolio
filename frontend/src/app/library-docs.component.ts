@@ -13,12 +13,16 @@ export interface LibraryProjectPage {
   stack: string[];
   repository: string;
   language?: string;
+  collectionLabel?: string;
+  apiItemLabel?: string;
   dependencyLabel?: string;
   gettingStartedHeading?: string;
   gettingStartedDescription?: string;
   dependencySnippet?: string;
   quickstartLabel?: string;
   quickstartDescription?: string;
+  projectUpdate?: { title: string; text: string; code?: string };
+  status?: 'WIP';
   apiDocPath?: string;
   quickstartSnippet?: string;
 }
@@ -94,13 +98,29 @@ export class LibraryDocsComponent {
   }));
 
   setQuery(event: Event) { this.query.set((event.target as HTMLInputElement).value); }
-  isType(kind: string) { return ['struct', 'enum', 'trait'].includes(kind.toLowerCase()); }
+  isType(kind: string) { return ['struct', 'union', 'enum', 'trait', 'class', 'dataclass'].includes(kind.toLowerCase()); }
   typeDeclaration(group: ApiTypeGroup): string {
     const { item, members } = group;
     const fields = members.filter((member) => member.kind === 'field');
     const variants = members.filter((member) => member.kind === 'variant');
     const methods = members.filter((member) => ['method', 'trait method', 'associated type'].includes(member.kind));
+    if (this.project().language?.toLowerCase() === 'python') {
+      return [
+        `# ${item.summary}`,
+        item.signature,
+        ...[...fields, ...methods].flatMap((member) => [`    # ${member.summary}`, `    ${member.signature}`]),
+        ...(fields.length || methods.length ? ['    ...  # implementation omitted'] : [])
+      ].join('\n');
+    }
     const lines = [`// ${item.summary}`, item.signature];
+    if (this.project().language?.toLowerCase() === 'c' && ['struct', 'union'].includes(item.kind)) {
+      const declarationEnd = item.signature.trimStart().startsWith('typedef ') ? `} ${item.name};` : '};';
+      return [`// ${item.summary}`, `${item.signature} {`, ...fields.flatMap((field) => [`    // ${field.summary}`, `    ${field.signature}`]), declarationEnd].join('\n');
+    }
+    if (this.project().language?.toLowerCase() === 'c' && item.kind === 'enum') {
+      const declarationEnd = item.signature.trimStart().startsWith('typedef ') ? `} ${item.name};` : '};';
+      return [`// ${item.summary}`, `${item.signature} {`, ...variants.flatMap((variant) => [`    // ${variant.summary}`, `    ${variant.signature}`]), declarationEnd].join('\n');
+    }
     if (this.project().language?.toLowerCase() === 'go') {
       if (item.kind === 'enum' && variants.length) lines.push('const (', ...variants.flatMap((variant) => [`    // ${variant.summary}`, `    ${variant.signature}`]), ')');
       return lines.join('\n');
@@ -113,6 +133,7 @@ export class LibraryDocsComponent {
   typeMethods(group: ApiTypeGroup) { return group.members.filter((item) => ['method', 'trait method', 'associated type'].includes(item.kind)); }
   typeFields(group: ApiTypeGroup) { return group.members.filter((item) => item.kind === 'field'); }
   typeVariants(group: ApiTypeGroup) { return group.members.filter((item) => item.kind === 'variant'); }
+  hasExamples(items: ApiDocItem[]) { return items.some((item) => item.example.trim().length > 0); }
   navigateTo(event: Event, item: ApiDocItem, crate: ApiCrate, module: ApiModuleGroup) {
     event.preventDefault();
     this.expandedCrate.set(crate.slug);

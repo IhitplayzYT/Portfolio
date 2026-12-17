@@ -1,25 +1,29 @@
 <article class="library-doc-page">
   <header class="library-doc-hero">
     <a class="back-link" [routerLink]="['/sin', project().sinSlug]">← &nbsp; RETURN TO {{ project().sinSlug.toUpperCase() }}</a>
-    <p class="eyebrow">THE PERSONAL ARCHIVE &nbsp; / &nbsp; {{ (project().language ?? 'LIBRARY').toUpperCase() }} LIBRARY</p>
+    <p class="eyebrow">THE PERSONAL ARCHIVE &nbsp; / &nbsp; {{ (project().language ?? 'LIBRARY').toUpperCase() }} LIBRARY @if (project().status) { <span class="project-status">{{ project().status }}</span> }</p>
     <div class="library-doc-title-row"><div><h1>{{ project().name }}<em>.</em></h1><p class="library-doc-lede">{{ project().subtitle }}</p></div><span class="library-doc-mark">λ</span></div>
     <p class="library-doc-intro">{{ project().description }}</p>
-    <div class="library-doc-stats"><div><strong>{{ catalog().crates.length.toString().padStart(2, '0') }}</strong><span>CRATES</span></div><div><strong>{{ catalog().items.length.toLocaleString() }}</strong><span>PUBLIC API ITEMS</span></div><div><strong>RUST</strong><span>LANGUAGE</span></div></div>
+    <div class="library-doc-stats"><div><strong>{{ catalog().crates.length.toString().padStart(2, '0') }}</strong><span>{{ project().collectionLabel ?? 'CRATES' }}</span></div><div><strong>{{ catalog().items.length.toLocaleString() }}</strong><span>{{ project().apiItemLabel ?? 'PUBLIC API ITEMS' }}</span></div><div><strong>{{ (project().language ?? 'LANGUAGE').toUpperCase() }}</strong><span>LANGUAGE</span></div></div>
     <div class="project-stack"><span>TOOLS &amp; DOMAINS</span>@for (technology of project().stack; track technology) { <b>{{ technology }}</b> }</div>
   </header>
 
+  @if (project().projectUpdate; as update) {
+    @if (update.text) { <section class="library-project-update"><div><p class="eyebrow">RECENT WORK</p>@if (update.title) { <h2>{{ update.title }}</h2> }<p>{{ update.text }}</p></div>@if (update.code) { <div class="library-code-panel"><span>EXAMPLE</span><pre><code>{{ update.code }}</code></pre></div> }</section> }
+  }
+
   <section class="library-quickstart">
-    <div class="library-quickstart-grid"><div><p class="eyebrow">GETTING STARTED</p><h2>{{ project().gettingStartedHeading }}</h2><p>{{ project().gettingStartedDescription }}</p></div><div class="library-code-panel"><span>{{ (project().dependencyLabel ?? 'DEPENDENCIES').toUpperCase() }}</span><pre><code>{{ project().dependencySnippet }}</code></pre></div></div>
-    <div class="library-quickstart-grid library-quickstart-example"><div><span class="library-example-label">{{ (project().quickstartLabel ?? 'QUICKSTART').toUpperCase() }}</span><p>{{ project().quickstartDescription }}</p></div><div class="library-code-panel"><span>{{ (project().language ?? 'CODE').toUpperCase() }}</span><pre><code>{{ project().quickstartSnippet }}</code></pre></div></div>
+    <div class="library-quickstart-grid"><div><p class="eyebrow">GETTING STARTED</p>@if (project().gettingStartedHeading) { <h2>{{ project().gettingStartedHeading }}</h2> }@if (project().gettingStartedDescription) { <p>{{ project().gettingStartedDescription }}</p> }</div><div class="library-code-panel"><span>{{ (project().dependencyLabel ?? 'DEPENDENCIES').toUpperCase() }}</span><pre><code>{{ project().dependencySnippet }}</code></pre></div></div>
+    <div class="library-quickstart-grid library-quickstart-example"><div>@if (project().quickstartLabel) { <span class="library-example-label">{{ (project().quickstartLabel ?? '').toUpperCase() }}</span> }@if (project().quickstartDescription) { <p>{{ project().quickstartDescription }}</p> }</div><div class="library-code-panel"><span>{{ (project().language ?? 'CODE').toUpperCase() }}</span><pre><code>{{ project().quickstartSnippet }}</code></pre></div></div>
   </section>
 
   <section class="library-reference" id="api-reference">
     <div class="library-api-heading"><div><p class="eyebrow">API REFERENCE</p><h2>Find your way<br>through the crates.</h2></div><span>SEARCH TYPES, METHODS, FIELDS, VARIANTS &amp; FUNCTIONS</span></div>
     <div class="library-search-wrap">
-      <label class="library-api-search"><span>⌕</span><input type="search" placeholder="Search the public API…" [value]="query()" (input)="setQuery($event)" aria-label="Search the AiuWlz public API"><kbd>LIVE</kbd></label>
+      <label class="library-api-search"><span>⌕</span><input type="search" [placeholder]="'Search ' + (project().apiItemLabel ?? 'the public API').toLocaleLowerCase() + '…'" [value]="query()" (input)="setQuery($event)" [attr.aria-label]="'Search ' + project().name + ' ' + (project().apiItemLabel ?? 'public API')"><kbd>LIVE</kbd></label>
       @if (query().trim()) {
         <div class="library-search-results" role="listbox" aria-label="API search results">
-          <div class="library-search-results-head"><strong>{{ matchingItems().length.toLocaleString() }} matches</strong><span>SELECT TO OPEN ITS CRATE AND JUMP TO IT</span></div>
+          <div class="library-search-results-head"><strong>{{ matchingItems().length.toLocaleString() }} matches</strong><span>SELECT TO OPEN ITS {{ project().collectionLabel === 'HEADERS' ? 'HEADER' : project().collectionLabel === 'SOURCE MODULES' ? 'MODULE' : 'CRATE' }} AND JUMP TO IT</span></div>
           @for (match of searchResults(); track match.item.id) {
             <a role="option" [href]="'#api-' + match.item.id" (click)="navigateTo($event, match.item, match.crate, match.module)"><span class="api-kind-chip">{{ match.item.kind }}</span><span class="api-result-copy"><strong>{{ match.item.name }}</strong><small>{{ match.item.crate }} › {{ match.item.module }} @if (match.item.parent) { › {{ match.item.parent }} }</small></span><code>{{ match.item.signature }}</code><span class="api-result-arrow">↗</span></a>
           }
@@ -28,9 +32,9 @@
         </div>
       }
     </div>
-    <p class="library-api-note">Open a crate, then a module. Type details keep each struct, enum, or trait together with its members; usage examples are grouped and annotated instead of split into one block per symbol.</p>
+    <p class="library-api-note">Open a source group, then a module. Type details keep each struct, enum, or trait together with its members; usage examples are grouped and annotated instead of split into one block per symbol.</p>
 
-    <nav class="library-crate-index" aria-label="Workspace crates">
+    <nav class="library-crate-index" [attr.aria-label]="project().collectionLabel === 'HEADERS' ? 'C header index' : project().collectionLabel === 'SOURCE MODULES' ? 'Quboid source module index' : 'Workspace crates'">
       @for (crateDoc of crateDocs(); track crateDoc.crate.slug) {
         <button type="button" (click)="jumpToCrate(crateDoc.crate)"><span>{{ crateDoc.crate.name }}</span><small>{{ crateDoc.crate.count }}</small></button>
       }
@@ -50,10 +54,10 @@
                     <div class="library-api-list">
                       @for (item of module.functions; track item.id) { <article class="library-api-row" [id]="'api-' + item.id"><div><span class="api-kind-chip">{{ item.kind }}</span><strong>{{ item.name }}</strong></div><code>{{ item.signature }}</code><p>{{ item.summary }}</p></article> }
                     </div>
-                    <details class="library-usage-block"><summary>VIEW ANNOTATED USAGE EXAMPLES <span>{{ module.functions.length }}</span></summary><pre><code>@for (item of module.functions; track item.id) {<span>// {{ item.summary }}
+                    @if (hasExamples(module.functions)) { <details class="library-usage-block"><summary>VIEW ANNOTATED USAGE EXAMPLES <span>{{ module.functions.length }}</span></summary><pre><code>@for (item of module.functions; track item.id) {<span>// {{ item.summary }}
 {{ item.example }}
 
-</span>}</code></pre></details>
+</span>}</code></pre></details> }
                   </section>
                 }
 
@@ -71,20 +75,20 @@
                       }
                       @if (typeMethods(group).length) {
                         <section class="library-member-group"><h4>{{ group.item.kind === 'trait' ? 'Trait requirements' : 'Methods &amp; associated items' }} <small>{{ typeMethods(group).length }}</small></h4>@for (member of typeMethods(group); track member.id) { <article class="library-api-row library-member-row" [id]="'api-' + member.id"><div><span class="api-kind-chip">{{ member.kind }}</span><strong>{{ member.name }}</strong></div><code>{{ member.signature }}</code><p>{{ member.summary }}</p></article> }</section>
-                        <details class="library-usage-block"><summary>VIEW ANNOTATED MEMBER EXAMPLES <span>{{ typeMethods(group).length }}</span></summary><pre><code>@for (member of typeMethods(group); track member.id) {<span>// {{ member.summary }}
+                        @if (hasExamples(typeMethods(group))) { <details class="library-usage-block"><summary>VIEW ANNOTATED MEMBER EXAMPLES <span>{{ typeMethods(group).length }}</span></summary><pre><code>@for (member of typeMethods(group); track member.id) {<span>// {{ member.summary }}
 {{ member.example }}
 
-</span>}</code></pre></details>
+</span>}</code></pre></details> }
                       }
                     </div>
                   </details>
                 }
 
                 @if (module.other.length) {
-                  <section class="library-api-group"><h3>Other public items <small>{{ module.other.length }}</small></h3><div class="library-api-list">@for (item of module.other; track item.id) { <article class="library-api-row" [id]="'api-' + item.id"><div><span class="api-kind-chip">{{ item.kind }}</span><strong>{{ item.name }}</strong></div><code>{{ item.signature }}</code><p>{{ item.summary }}</p></article> }</div><details class="library-usage-block"><summary>VIEW ANNOTATED EXAMPLES <span>{{ module.other.length }}</span></summary><pre><code>@for (item of module.other; track item.id) {<span>// {{ item.summary }}
+                  <section class="library-api-group"><h3>Other public items <small>{{ module.other.length }}</small></h3><div class="library-api-list">@for (item of module.other; track item.id) { <article class="library-api-row" [id]="'api-' + item.id"><div><span class="api-kind-chip">{{ item.kind }}</span><strong>{{ item.name }}</strong></div><code>{{ item.signature }}</code><p>{{ item.summary }}</p></article> }</div>@if (hasExamples(module.other)) { <details class="library-usage-block"><summary>VIEW ANNOTATED EXAMPLES <span>{{ module.other.length }}</span></summary><pre><code>@for (item of module.other; track item.id) {<span>// {{ item.summary }}
 {{ item.example }}
 
-</span>}</code></pre></details></section>
+</span>}</code></pre></details> }</section>
                 }
               </div>
             </details>

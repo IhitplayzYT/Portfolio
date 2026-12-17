@@ -51,6 +51,29 @@
       <div class="hero-index"><span>01</span><span>—</span><span>04</span></div>
     </section>
 
+    @if (wipProjects().length > 0) {
+      <section class="wip-discovery" aria-labelledby="wip-discovery-title">
+        <div class="wip-discovery-heading page-wrap">
+          <div><p class="eyebrow">FIELD NOTES &nbsp; / &nbsp; STILL UNFOLDING</p><h2 id="wip-discovery-title">Ideas in <em>discovery.</em></h2></div>
+          <p>Research, experiments, and open questions still taking shape.</p>
+        </div>
+        <div class="wip-marquee" role="group" aria-label="Projects currently in discovery">
+          <div class="wip-marquee-track">
+            <div class="wip-marquee-set">
+              @for (work of wipProjects(); track work.slug; let i = $index) {
+                <a class="wip-marquee-item" [routerLink]="['/project', work.slug]"><span class="wip-marquee-index">{{ (i + 1).toString().padStart(2, '0') }}</span><strong>{{ work.name }}</strong><span class="wip-marquee-status">WIP</span><span class="wip-marquee-arrow" aria-hidden="true">↗</span></a>
+              }
+            </div>
+            <div class="wip-marquee-set" aria-hidden="true">
+              @for (work of wipProjects(); track work.slug; let i = $index) {
+                <a class="wip-marquee-item" [routerLink]="['/project', work.slug]" tabindex="-1"><span class="wip-marquee-index">{{ (i + 1).toString().padStart(2, '0') }}</span><strong>{{ work.name }}</strong><span class="wip-marquee-status">WIP</span><span class="wip-marquee-arrow">↗</span></a>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+
     <section class="chronicle page-wrap" id="chronicle">
       <div class="section-heading"><div><p class="eyebrow">THE CHRONICLE</p><h2>Four Eras<br><em>Twenty four sinners</em></h2></div><p class="section-aside">A Story of Four Ancient Millenias<br>Select an Age to Enter the Era</p></div>
       <div class="timeline" aria-label="Four ages of the Greek alphabet">
@@ -131,30 +154,33 @@
     <article class="project-detail">
       <header class="project-hero">
         <a class="back-link" [routerLink]="['/sin', work.sinSlug]">← &nbsp; RETURN TO {{ work.sinSlug.toUpperCase() }}</a>
-        <p class="eyebrow">A WORK FROM THE ARCHIVE &nbsp; / &nbsp; PROJECT</p>
+        <p class="eyebrow">A WORK FROM THE ARCHIVE &nbsp; / &nbsp; PROJECT @if (work.status) { <span class="project-status">{{ work.status }}</span> }</p>
         <h1>{{ work.name }}<em>.</em></h1>
         <p class="project-lede">{{ work.subtitle }}</p>
         <div class="project-stack"><span>BUILT WITH</span>@for (technology of work.stack; track technology) { <b>{{ technology }}</b> }</div>
       </header>
-      <section class="project-section project-intro"><div class="project-section-index">I &nbsp; / &nbsp; THE IDEA</div><div><h2>{{ work.overviewHeading }}</h2><p>{{ work.description }}</p></div></section>
+      <section class="project-section project-intro"><div class="project-section-index">I &nbsp; / &nbsp; THE IDEA</div><div>@if (work.overviewHeading) { <h2>{{ work.overviewHeading }}</h2> }<p>{{ work.description }}</p></div></section>
       @if (work.videoUrl) {
-        <section class="project-film" aria-labelledby="project-film-title"><div class="project-film-heading"><span>THE WORKING RITUAL &nbsp; / &nbsp; 01</span><h2 id="project-film-title">From command to canvas.</h2></div><video autoplay loop muted playsinline controls preload="auto" [attr.aria-label]="work.name + ' walkthrough'"><source [src]="work.videoUrl" type="video/mp4">Your browser does not support embedded video.</video><p class="film-caption">A short walkthrough of {{ work.name }}. <a [href]="work.videoUrl" target="_blank" rel="noreferrer">OPEN VIDEO ↗</a></p></section>
+        <section class="project-film" aria-labelledby="project-film-title"><div class="project-film-heading"><span>THE WORKING RITUAL &nbsp; / &nbsp; 01</span><h2 id="project-film-title">From command to canvas.</h2></div><video autoplay loop muted playsinline controls preload="auto" [attr.aria-label]="work.name + ' walkthrough'"><source [src]="work.videoUrl" type="video/mp4">Your browser does not support embedded video.</video><p class="film-caption">{{ work.videoCaption || ('A short walkthrough of ' + work.name + '.') }} <a [href]="work.videoUrl" target="_blank" rel="noreferrer">OPEN VIDEO ↗</a></p></section>
       }
-      <section class="project-section project-how"><div class="project-section-index">II &nbsp; / &nbsp; HOW IT WORKS</div><div><h2>From first step<br>to finished work.</h2><div class="project-steps">@for (step of work.steps; track step.title; let i = $index) { <div><span>{{ (i + 1).toString().padStart(2, '0') }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></div> }</div></div></section>
-      @if (work.highlights; as highlights) {
-        <section class="project-highlights"><p class="eyebrow">WHAT IT OFFERS</p><div class="project-highlight-grid">@for (highlight of highlights; track highlight.title) { <article><span>✳</span><h3>{{ highlight.title }}</h3><p>{{ highlight.text }}</p></article> }</div></section>
+      @if (work.projectImages?.length) {
+        <section class="project-film project-image-study" aria-label="Project design images"><div class="project-film-heading"><span>DESIGN RECORD &nbsp; / &nbsp; 02</span><h2>Studies from the workbench.</h2></div><div class="project-image-grid">@for (image of work.projectImages ?? []; track image.src) { <figure><img [src]="image.src" [alt]="image.alt"><figcaption>{{ image.caption }}</figcaption></figure> }</div></section>
+      }
+      @if (work.steps?.length) { <section class="project-section project-how"><div class="project-section-index">II &nbsp; / &nbsp; HOW IT WORKS</div><div><h2>From first step<br>to finished work.</h2><div class="project-steps">@for (step of work.steps; track step.title; let i = $index) { <div><span>{{ (i + 1).toString().padStart(2, '0') }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></div> }</div></div></section> }
+      @if (work.highlights?.length) {
+        <section class="project-highlights"><p class="eyebrow">WHAT IT OFFERS</p><div class="project-highlight-grid">@for (highlight of work.highlights; track highlight.title) { <article><span>✳</span><h3>{{ highlight.title }}</h3><p>{{ highlight.text }}</p></article> }</div></section>
       }
       @if (work.installation; as install) {
-        <section class="project-install"><div class="project-section-index">III &nbsp; / &nbsp; INSTALLATION</div><div class="project-install-content"><h2>Install the tool.</h2><p>{{ install.intro }}</p>@for (command of install.commands; track command.label) { <div class="command-block"><span>{{ command.label }}</span><pre><code>{{ command.code }}</code></pre></div> }@if (install.note) { <p class="project-note">{{ install.note }}</p> }</div></section>
+        <section class="project-install"><div class="project-section-index">III &nbsp; / &nbsp; INSTALLATION</div><div class="project-install-content"><h2>Install the tool.</h2>@if (install.intro) { <p>{{ install.intro }}</p> }@for (command of install.commands; track command.label) { <div class="command-block"><span>{{ command.label }}</span><pre><code>{{ command.code }}</code></pre></div> }@if (install.note) { <p class="project-note">{{ install.note }}</p> }</div></section>
       }
       @if (work.usage; as usage) {
-        <section class="project-usage"><div class="project-section-index">IV &nbsp; / &nbsp; DAILY USE</div><div><h2>{{ usage.heading }}</h2><p>{{ usage.intro }}</p><div class="command-block"><span>{{ usage.commandLabel }}</span><pre><code>{{ usage.command }}</code></pre></div><p>{{ usage.after }}</p></div></section>
+        <section class="project-usage"><div class="project-section-index">IV &nbsp; / &nbsp; DAILY USE</div><div>@if (usage.heading) { <h2>{{ usage.heading }}</h2> }@if (usage.intro) { <p>{{ usage.intro }}</p> }@if (usage.command) { <div class="command-block"><span>{{ usage.commandLabel }}</span><pre><code>{{ usage.command }}</code></pre></div> }@if (usage.after) { <p>{{ usage.after }}</p> }</div></section>
       }
       @if (work.templates?.length) {
         <section class="project-templates"><p class="eyebrow">THE TEMPLATE LIBRARY</p><h2>{{ work.templates?.length }} starting points.</h2><div class="template-list">@for (template of work.templates; track template) { <span>{{ template }}</span> }</div></section>
       }
       @if (work.uninstall; as uninstall) {
-        <section class="project-uninstall"><div><p class="eyebrow">WHEN THE WORK IS DONE</p><h2>Uninstall.</h2><p>{{ uninstall.intro }}</p></div><div class="command-block"><span>RUN FROM THE REPOSITORY DIRECTORY</span><pre><code>{{ uninstall.command }}</code></pre></div></section>
+        <section class="project-uninstall"><div><p class="eyebrow">WHEN THE WORK IS DONE</p><h2>Uninstall.</h2>@if (uninstall.intro) { <p>{{ uninstall.intro }}</p> }</div><div class="command-block"><span>RUN FROM THE REPOSITORY DIRECTORY</span><pre><code>{{ uninstall.command }}</code></pre></div></section>
       }
       <footer class="project-endnote"><div><span>THE SOURCE &nbsp; / &nbsp; GITHUB</span><h2>Keep exploring the code.</h2><p>Browse the source, templates, and project details in the repository.</p></div><a class="github-project-link" [href]="work.repository" target="_blank" rel="noreferrer">VISIT {{ work.name.toUpperCase() }} ON GITHUB <span>↗</span></a></footer>
     </article>
